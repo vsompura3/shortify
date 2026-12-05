@@ -9,7 +9,7 @@ app = FastAPI(
 
 @app.get("/")
 def root():
-    return {"messagE": "Welcome to Shortify API!"}
+    return {"message": "Welcome to Shortify API!"}
 
 
 @app.get("/health")
