@@ -1,0 +1,24 @@
+[project]
+name = "shortify"
+version = "0.1.0"
+description = "A URL shortner"
+authors = [
+    {name = "Vaibhav Sompura",email = "vsompura3@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi (>=0.165.2,<0.166.0)",
+    "uvicorn[standard] (>=0.55.0,<0.56.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.2.0"
+httpx = "^0.29.0"
+ruff = "^0.17.6"
+
