@@ -1,7 +1,10 @@
-from fastapi import FastAPI, Depends
+import secrets
+from fastapi import FastAPI, Depends, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.models.url import URL
+from app.schemas.url import URLCreate, URLResponse
 
 app = FastAPI(
     title="Shortify API",
@@ -47,3 +50,16 @@ def database_check(db: Session = Depends(get_db)):
         "database": "connected",
         "result": result,
     }
+
+
+@app.post("/api/v1/urls")
+def create_url(payload: URLCreate, db: Session = Depends(get_db)):
+    short_code = secrets.token_urlsafe(6)
+    new_url = URL(
+      original_url = str(payload.original_url),
+      short_code = short_code
+    )
+    db.add(new_url)
+    db.commit()
+    db.refresh(new_url)
+    return new_url
