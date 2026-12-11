@@ -53,7 +53,7 @@ def database_check(db: Session = Depends(get_db)):
     }
 
 
-@app.post("/api/v1/urls")
+@app.post("/api/v1/urls", response_model=URLResponse, status_code=status.HTTP_201_CREATED)
 def create_url(payload: URLCreate, db: Session = Depends(get_db)):
     short_code = secrets.token_urlsafe(6)
     new_url = URL(
