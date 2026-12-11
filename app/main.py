@@ -1,6 +1,7 @@
 import secrets
-from fastapi import FastAPI, Depends, status
-from sqlalchemy import text
+from fastapi import FastAPI, Depends, status, Query, HTTPException
+from fastapi.responses import RedirectResponse
+from sqlalchemy import text, select
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.url import URL
@@ -63,3 +64,26 @@ def create_url(payload: URLCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_url)
     return new_url
+
+@app.get("/api/v1/urls", response_model=list[URLResponse])
+def get_urls(skip: int = Query(0, ge=0), limit: int = Query(10, ge=1, le=100), db: Session = Depends(get_db)):
+    statement = select(URL).order_by(URL.id.asc()).offset(skip).limit(limit)
+    urls = db.scalars(statement).all()
+    return urls
+
+
+@app.get("/api/v1/urls/{short_code}", response_model=URLResponse)
+def get_url(short_code: str, db: Session = Depends(get_db)):
+      statement = select(URL).where(URL.short_code == short_code)
+      url = db.scalar(statement)
+      if url is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Short code not found")
+      return url
+
+@app.get("/{short_code}")
+def redirect_url(short_code: str, db: Session = Depends(get_db)):
+    statement = select(URL).where(URL.short_code == short_code)
+    url = db.scalar(statement)
+    if url is None:
+      raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Short code not found")
+    return RedirectResponse(url.original_url, status_code=status.HTTP_302_FOUND)
