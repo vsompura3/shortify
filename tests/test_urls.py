@@ -61,3 +61,33 @@ def test_redirect_url(client):
 
     assert response.status_code == 302
     assert response.headers["location"] == "https://google.com/"
+
+
+
+def test_list_urls_pagination(client):
+    for i in range(5):
+        client.post(
+            "/api/v1/urls",
+            json={"original_url": f"https://example{i}.com"},
+        )
+
+    response = client.get("/api/v1/urls?skip=2&limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_list_urls_invalid_limit(client):
+    response = client.get("/api/v1/urls?limit=101")
+
+    assert response.status_code == 422
+
+
+def test_create_url_invalid_input(client):
+    response = client.post(
+        "/api/v1/urls",
+        json={"original_url": "not-a-valid-url"},
+    )
+
+    assert response.status_code == 422
+
