@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 
 router = APIRouter(tags=["System"])
@@ -22,9 +23,9 @@ def health_check():
 @router.get("/api/v1/info")
 def get_info():
     return {
-        "name": "Shortify API",
-        "version": "1.0.0",
-        "description": "A simple URL shortening service built with FastAPI.",
+        "name": settings.app_name,
+        "version": settings.app_version,
+        "description": settings.app_description,
     }
 
 

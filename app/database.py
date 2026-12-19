@@ -1,13 +1,14 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-# Database connection configuration
-DATABASE_URL = (
-    "postgresql+psycopg://vaibhavsompura@localhost:5432/shortify"
-)
+from app.config import settings
 
 # Engine manages connection to PostgreSQL
-engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True)
+engine = create_engine(
+    settings.database_url,
+    echo=settings.database_echo,
+    pool_pre_ping=True,
+)
 
 # Session factory
 Session = sessionmaker(autocommit=False, autoflush=False, bind=engine)

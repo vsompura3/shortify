@@ -6,6 +6,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models.url import URL
 from app.schemas.url import URLCreate, URLResponse
@@ -31,7 +32,7 @@ def _get_url_by_short_code(short_code: str, db: Session) -> URL:
     status_code=status.HTTP_201_CREATED,
 )
 def create_url(payload: URLCreate, db: Annotated[Session, Depends(get_db)]):
-    short_code = secrets.token_urlsafe(6)
+    short_code = secrets.token_urlsafe(settings.short_code_bytes)
     new_url = URL(
         original_url=str(payload.original_url),
         short_code=short_code,
